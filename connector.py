@@ -78,7 +78,6 @@ class FlashPalantirAIPConnector:
             auth: foundry_sdk.Auth = foundry_sdk.ConfidentialClientAuth(
                 client_id=config.client_id,
                 client_secret=config.client_secret,
-                hostname=config.hostname,
                 scopes=config.scopes,
                 should_refresh=True,
             )
