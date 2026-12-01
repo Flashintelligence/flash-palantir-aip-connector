@@ -1,0 +1,30 @@
+{
+  "name": "FLASH Intelligence Deterministic MCP Endpoint",
+  "description": "Palantir Foundry Data Connection REST API Source & Webhook template for invoking FLASH CAMP x RALT startup diagnostics from AIP Logic and Workshop Actions.",
+  "source_type": "REST_API",
+  "base_url": "https://api.flash.zone",
+  "endpoint_path": "/mcp",
+  "http_method": "POST",
+  "headers": {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream",
+    "User-Agent": "FLASHIntelligence_FLASHVentureIntelligence/1.0.0"
+  },
+  "authentication": {
+    "type": "NONE_OR_BEARER_TOKEN",
+    "notes": "Public deterministic evaluation tools work out-of-the-box; enterprise customers configure tenant Bearer credentials via Foundry Secret Store."
+  },
+  "sample_webhook_payload": {
+    "jsonrpc": "2.0",
+    "id": "foundry-aip-001",
+    "method": "tools/call",
+    "params": {
+      "name": "simulate_runway_survival",
+      "arguments": {
+        "cash_usd": 2500000,
+        "monthly_burn_usd": 180000,
+        "monthly_revenue_usd": 65000
+      }
+    }
+  }
+}

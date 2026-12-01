@@ -1,0 +1,68 @@
+# Palantir Foundry Ontology Reference Blueprint — FLASH Venture Intelligence (CAMP x RALT)
+# Designed to extend Palantir AIP Portfolio Manager for Private Equity, CVC, and Venture workflows.
+ontology_api_name: flash-venture-ontology
+version: "1.0.0"
+governance:
+  zero_customer_model_training: true
+  zero_cross_tenant_pooling: true
+  oauth_scopes_required:
+    - api:ontologies-read
+    - api:ontologies-write
+
+object_types:
+  - api_name: PortfolioCompany
+    primary_key: company_id
+    description: "Institutional portfolio company or pipeline startup tracked inside Foundry."
+    properties:
+      company_id: { type: string, required: true }
+      company_name: { type: string, required: true }
+      sector: { type: string }
+      stage: { type: string }
+      cash_balance_usd: { type: double }
+      monthly_gross_burn_usd: { type: double }
+      monthly_revenue_usd: { type: double }
+      gross_margin_pct: { type: double }
+      net_revenue_retention_pct: { type: double }
+
+  - api_name: CapitalRunwayDiagnostic
+    primary_key: diagnostic_id
+    description: "Deterministic CAMP x RALT survival & capital-efficiency assessment produced via FLASH MCP."
+    properties:
+      diagnostic_id: { type: string, required: true }
+      company_id: { type: string, required: true }
+      evaluated_at_utc: { type: timestamp, required: true }
+      survival_12m_prob: { type: double }
+      survival_18m_prob: { type: double }
+      survival_24m_prob: { type: double }
+      zero_cash_months: { type: double }
+      burn_multiple: { type: double }
+      burn_decile_band: { type: string }
+      camp_readiness_score: { type: double }
+      source_engine: { type: string, default: "FLASHIntelligence_FLASHVentureIntelligence/1.0.0" }
+
+link_types:
+  - api_name: portfolioCompanyHasDiagnostics
+    from: PortfolioCompany
+    to: CapitalRunwayDiagnostic
+    cardinality: ONE_TO_MANY
+    foreign_key: company_id
+
+action_types:
+  - api_name: ApplyFlashSurvivalDiagnostic
+    description: "Governed write-back Action executed from AIP Logic, Workshop, or OSDK after calling FLASH MCP."
+    parameters:
+      - name: company_id
+        type: string
+      - name: survival_12m_prob
+        type: double
+      - name: zero_cash_months
+        type: double
+      - name: burn_multiple
+        type: double
+      - name: camp_ralt_summary_json
+        type: string
+      - name: source_engine
+        type: string
+    side_effects:
+      - create_object: CapitalRunwayDiagnostic
+      - audit_log: true
